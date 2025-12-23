@@ -1,0 +1,60 @@
+# Master repository list and scan settings
+organization: my-org
+scan_settings:
+  include_archived: false
+  include_private: true
+  batch_size: 20
+  timeout_seconds: 30
+  retry_attempts: 3
+
+# repos.yaml - Define specific repos to scan (optional, scans all if empty)
+repos:
+  - name: api-service
+    teams: [backend, platform]
+  - name: web-frontend
+    teams: [frontend]
+  - name: data-pipeline
+    teams: [data, infrastructure]
+
+---
+
+# policies/required-pipeline.yml
+# Security policies and requirements
+policies:
+  pipeline_required: true
+  security_jobs_required: true
+  branch_protection_required: true
+  require_pr_review: true
+  dismiss_stale_reviews: false
+
+approved_templates:
+  - devsecops.yml
+  - security-pipeline.yml
+  - hardened-ci.yml
+
+required_security_jobs:
+  - name: sast
+    tools: [semgrep, sonarqube]
+  - name: sca
+    tools: [dependabot, snyk]
+  - name: secret-scan
+    tools: [gitleaks, gitguardian]
+  - name: container-scan
+    tools: [trivy, grype]
+
+branch_protection:
+  require_status_checks: true
+  require_up_to_date: true
+  dismissible_stale_reviews: false
+  require_code_owner_review: true
+
+remediation:
+  auto_fix_enabled: false
+  create_pr_on_failure: true
+  assign_to_teams: [devops, security]
+  labels: [security, devsecops, auto-generated]
+
+risk_thresholds:
+  critical: 0.25  # < 25% compliance
+  high: 0.50      # < 50% compliance
+  medium: 0.75    # < 75% compliance
